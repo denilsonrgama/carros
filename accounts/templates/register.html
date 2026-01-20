@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Registrar{% endblock %}
+
+{% block content %}
+<style>
+  .register-wrapper {
+    min-height: calc(100vh - 160px); /* ocupa a tela menos header+footer */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    padding: 40px 0; /* espaço extra no topo e embaixo */
+  }
+
+  .card {
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+  }
+
+  .card h3 {
+    color: #0d6efd;
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  a {
+    color: #0d6efd;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<div class="register-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="card border-0">
+          <div class="card-body p-4">
+            <h3 class="text-center mb-4">Criar Conta</h3>
+            <form method="POST">
+              {% csrf_token %}
+              {% for field in form %}
+                <div class="mb-3">
+                  <label class="form-label">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.errors %}
+                    <div class="text-danger small">{{ field.errors|striptags }}</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+              <button type="submit" class="btn btn-primary w-100">Registrar</button>
+            </form>
+            <p class="text-center mt-3 mb-0">
+              Já tem uma conta?
+              <a href="{% url 'login' %}">Entre aqui</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

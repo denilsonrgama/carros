@@ -1,0 +1,137 @@
+<!--home.html-->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<style>
+  /* Hero banner */
+  .hero {
+      background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url("{% static 'media\cars\car-background.jpg' %}") center/cover no-repeat;
+      color: white;
+      text-align: center;
+      padding: 120px 20px;
+      border-radius: 12px;
+      margin-bottom: 50px;
+  }
+
+  .hero h1 {
+      font-size: 3rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+  }
+
+  .hero p {
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+  }
+
+  .hero .btn {
+      margin: 5px;
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      border-radius: 8px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .hero .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+
+  /* Cards de destaque */
+  .car-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      max-width: 1200px;
+      margin: 0 auto 50px;
+  }
+
+  .car-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      overflow: hidden;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .car-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  .car-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+  }
+
+  .car-card h3 {
+      color: #0d6efd;
+      margin: 10px 0;
+  }
+
+  .car-card p {
+      color: #555;
+      margin-bottom: 10px;
+  }
+
+  /* Último carro adicionado */
+  .last-car {
+      max-width: 1200px;
+      margin: 0 auto 30px;
+      background: #e6f4ea;
+      border-left: 6px solid #198754;
+      padding: 15px 20px;
+      border-radius: 12px;
+      color: #0f5132;
+      font-weight: 600;
+  }
+
+</style>
+
+<div class="container mt-5">
+    <!-- Hero Banner -->
+    <div class="hero">
+        <h1>Bem-vindos a agencia de carros do Cowboy</h1>
+        <p>Explore, encontre e selecione as melhores marcas e modelos a sua escolha!</p>
+        <a href="{% url 'cars' %}" class="btn btn-primary">Ver Carros</a>
+        <a href="{% url 'new_car' %}" class="btn btn-success">Adicionar Carro</a>
+    </div>
+
+    <!-- Mensagens -->
+    {% for message in messages %}
+        {% if 'carros' in message.tags %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endif %}
+    {% endfor %}
+
+    <!-- Último carro adicionado -->
+    {% if ultimo %}
+        <div class="last-car">
+            Último carro adicionado: <strong>{{ ultimo }}</strong>
+        </div>
+    {% endif %}
+
+    <!-- Últimos carros em cards -->
+    <div class="car-grid">
+        {% if latest_cars %}
+            {% for car in latest_cars %}
+                <div class="car-card">
+                    <!-- MESMA LÓGICA DO photo_url -->
+                    <img src="{{ car.photo_url }}" alt="{{ car.brand }} {{ car.model }}">
+                    <h3>{{ car.brand }} {{ car.model }}</h3>
+                    {% load l10n %}
+                    <p>{{ car.factory_year }} - R$ {{ car.value|localize }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Nenhum carro encontrado.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

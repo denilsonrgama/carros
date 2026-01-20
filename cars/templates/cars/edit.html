@@ -1,0 +1,230 @@
+<!--edit.html-->
+{% extends "base.html" %}
+
+{% block title %}Editar Carro{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5 position-relative" style="padding-bottom: 140px;">
+    <h2 class="mb-4 text-center">Editar Carro</h2>
+
+    {% comment %}
+    Alerta para administradores editando carro de outro usuário
+    {% endcomment %}
+    {% if request.user != car.user and request.user.is_staff %}
+    <div class="alert alert-warning text-center fw-bold">
+        ⚠️ Você está editando um carro que não é seu (Administrador)
+    </div>
+    {% endif %}
+
+    {% comment %}
+    Evita edição por usuários não-administradores que não são donos
+    {% endcomment %}
+    {% if request.user == car.user or request.user.is_staff %}
+    <form method="POST" enctype="multipart/form-data" id="carForm"
+          action="{% url 'car_update' car.idCar %}"
+          class="{% if request.user != car.user and request.user.is_staff %}p-4 border rounded bg-warning-subtle{% endif %}">
+        {% csrf_token %}
+
+        <!-- Usuário dono -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Usuário dono:</label>
+            <input type="text" class="form-control" value="{{ car.user.username }}" disabled>
+        </div>
+
+        <!-- Dados do carro -->
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Modelo</label>
+                {{ form.model }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Marca</label>
+                {{ form.brand }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Ano Fabricação</label>
+                {{ form.factory_year }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Ano Modelo</label>
+                {{ form.model_year }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Placa</label>
+                {{ form.plate }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Preço</label>              
+                {{ form.value }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Descrição/Bio:</label>
+                {{ form.bio }}
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- FOTO PRINCIPAL -->
+        <div class="mb-3 text-center" id="mainPhotoDiv">
+            <label class="form-label fw-bold">Foto Principal</label>
+            {% if car.photo %}
+            <div class="mb-2" style="max-width:230px; margin:auto;">
+                <img src="{{ car.photo.url }}" id="mainPhotoImg"
+                     class="img-thumbnail"
+                     style="width:100%; aspect-ratio:1/1; object-fit:cover;">
+            </div>
+            <button type="button" class="btn btn-danger btn-sm mb-2" id="removeMainPhotoBtn" data-id="{{ car.idCar }}">
+                Remover foto principal
+            </button>
+            {% endif %}
+            <input type="file" name="photo" class="form-control mt-2">
+        </div>
+
+        <!-- GALERIA -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Galeria de imagens</label>
+            <div class="row" id="gallery">
+                {% for img in car.images.all %}
+                <div class="col-6 col-md-3 mb-3 text-center" id="imgDiv{{ img.pk }}">
+                    <img src="{{ img.image.url }}" class="img-thumbnail"
+                         style="width:100%; aspect-ratio:1/1; object-fit:cover;">
+                    <button type="button" class="btn btn-danger btn-sm mt-2 w-100 removeGalleryBtn"
+                            data-id="{{ img.pk }}">
+                        Remover
+                    </button>
+                </div>
+                {% empty %}
+                <p class="text-muted">Nenhuma imagem na galeria.</p>
+                {% endfor %}
+            </div>
+            <input type="file" name="gallery" multiple class="form-control mt-2">
+        </div>
+
+        <hr class="my-4">
+
+        <!-- ÚLTIMO HISTÓRICO -->
+        {% with last_history=car.carhistory_set.last %}
+        {% if last_history %}
+        <p class="text-muted">
+            Última alteração: {{ last_history.timestamp|date:"d/m/Y H:i" }} 
+            por {% if last_history.user %}
+                {{ last_history.user.username }}
+                {% else %}
+                    Sistema
+                {% endif %}
+        </p>
+        {% endif %}
+        {% endwith %}
+
+        <!-- BARRA FIXA DE AÇÕES -->
+        <div class="position-sticky bottom-0 start-0 w-100 bg-light p-3 border-top
+                    d-flex flex-wrap gap-2 justify-content-center" style="z-index:1050;">
+            <a href="{% url 'cars' %}" class="btn btn-secondary">⬅ Voltar</a>
+            <button type="submit" class="btn btn-primary">💾 Salvar alterações</button>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCarModal">
+                ❌ Excluir carro
+            </button>
+        </div>
+    </form>
+    {% else %}
+        <p class="text-danger fw-bold text-center">Você não tem permissão para editar este carro.</p>
+    {% endif %}
+
+    <!-- MODAL DE CONFIRMAÇÃO DE DELETE -->
+    <div class="modal fade" id="deleteCarModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title text-danger">Confirmar exclusão</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p class="fw-bold">Tem certeza que deseja excluir este carro?</p>
+            <p class="text-muted">Esta ação não poderá ser desfeita.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <form method="POST" action="{% url 'car_delete' car.idCar %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">Sim, excluir</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+
+<script>
+/* =======================
+   Função para pegar CSRF
+======================= */
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+
+/* =======================
+   FOTO PRINCIPAL
+======================= */
+const removeMainBtn = document.getElementById("removeMainPhotoBtn");
+if (removeMainBtn) {
+    removeMainBtn.addEventListener("click", function () {
+        const carId = this.dataset.id;
+        if (!confirm("Remover a foto principal?")) return;
+
+        fetch(`/cars/car/${carId}/delete-main-image/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": csrftoken },
+            body: JSON.stringify({ type: "main" })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById("mainPhotoDiv").innerHTML = `
+                    <label class="form-label fw-bold">Foto Principal</label>
+                    <input type="file" name="photo" class="form-control mt-2">
+                `;
+            } else {
+                alert(data.message || "Erro ao remover imagem.");
+            }
+        });
+    });
+}
+
+/* =======================
+   GALERIA
+======================= */
+document.querySelectorAll(".removeGalleryBtn").forEach(btn => {
+    btn.addEventListener("click", function () {
+        const imageId = this.dataset.id;
+        if (!confirm("Remover esta imagem da galeria?")) return;
+
+        fetch(`/cars/car-image/${imageId}/delete/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": csrftoken },
+            body: JSON.stringify({ type: "gallery" })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById(`imgDiv${imageId}`).remove();
+            } else {
+                alert(data.message || "Erro ao remover imagem.");
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

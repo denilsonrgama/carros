@@ -1,0 +1,224 @@
+<!--details.html-->
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ object.brand }} {{ object.model }}{% endblock %}
+{% block content %}
+
+<style>
+.details-layout {
+  max-width:1100px; margin:auto;
+  display:grid; grid-template-columns:1fr 420px;
+  gap:25px; padding:20px;
+}
+@media(max-width:900px){ .details-layout{grid-template-columns:1fr} }
+
+.viewer {
+  position:relative;
+  background:#eee;
+  border-radius:16px;
+  overflow:hidden;
+}
+.viewer img {
+  width:100%;
+  height:420px;
+  object-fit:contain;
+  transition:opacity .4s;
+}
+
+/* ARROWS */
+.arrow {
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  background:rgba(0,0,0,.6);
+  color:white;
+  width:45px;
+  height:70px;
+  border:none;
+  font-size:26px;
+  cursor:pointer;
+  border-radius:8px;
+}
+.prev{left:10px}.next{right:10px}
+
+/* COUNTER */
+.counter {
+  position:absolute;
+  bottom:12px;
+  right:14px;
+  background:rgba(0,0,0,.6);
+  color:white;
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:13px;
+}
+
+/* THUMBS */
+.thumb-list { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap }
+.thumb-list img {
+  width:85px; height:65px;
+  object-fit:cover;
+  border-radius:6px;
+  cursor:pointer;
+  opacity:.5;
+  border:2px solid transparent;
+  transition:.2s;
+}
+.thumb-list img:hover {opacity:.9}
+.thumb-list img.active {opacity:1;border-color:#0d6efd}
+
+/* INFO */
+.details-box {
+  background:white;
+  padding:22px;
+  border-radius:14px;
+  box-shadow:0 4px 12px rgba(0,0,0,.16)
+}
+.price{color:#198754;font-size:2rem;font-weight:bold}
+.title{font-size:1.7rem;color:#0d6efd}
+
+.actions a {
+  display:block;
+  margin-top:12px;
+  padding:12px;
+  border-radius:10px;
+  color:white;text-decoration:none;
+  text-align:center;
+  font-weight:bold;
+}
+.back{background:#6c757d}
+.edit{background:#0d6efd}
+</style>
+
+<div class="details-layout">
+
+  <!-- VISUALIZADOR DE IMAGEM -->
+  <div>
+
+    <div class="viewer" id="viewer">
+
+      <!-- IMAGEM PRINCIPAL - MESMA LÓGICA CARDS.HTML -->
+      <img id="previewImage" src="{{ object.photo_url }}">
+
+      <button class="arrow prev" onclick="prev()">‹</button>
+      <button class="arrow next" onclick="next()">›</button>
+
+      <div class="counter" id="counter"></div>
+
+    </div>
+
+    <!-- THUMBNAILS -->
+    <div class="thumb-list" id="thumbs">
+
+      <img src="{{ object.photo_url }}">
+
+      {% for image in object.images.all %}
+        <img src="{{ image.image.url }}">
+      {% endfor %}
+
+    </div>
+
+  </div>
+
+  <!-- DETALHES DO CARRO -->
+  <div class="details-box">
+    <div class="title">{{ object.brand }} {{ object.model }}</div>
+    <div class="price">R$ {{ object.value|floatformat:2 }}</div>
+    <p><b>Ano:</b> {{ object.factory_year }}/{{ object.model_year }}</p>
+    <p><b>Placa:</b> {{ object.plate }}</p>
+
+    {% if object.bio %}
+      <p><b>Descrição/Bio:</b> {{ object.bio }}</p>
+    {% endif %} 
+    
+    <div class="actions">
+      <a href="{% url 'cars' %}" class="back">Voltar</a>
+      <a href="{% url 'car_update' object.pk %}" class="edit">Editar</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let images = [];
+let index = 0;
+let autoplay = null;
+
+const preview = document.getElementById("previewImage");
+const thumbs = document.querySelectorAll("#thumbs img");
+
+// CAPTURA IMAGENS
+thumbs.forEach((img,i)=>{
+  images.push(img.src);
+  img.onclick = () => setImage(i);
+});
+
+// TROCA IMAGEM
+function setImage(i){
+  index=i;
+  preview.style.opacity=0;
+  setTimeout(()=>{
+    preview.src=images[i];
+    preview.style.opacity=1;
+  },200);
+  updateCounter();
+  highlight();
+}
+
+// CONTADOR
+function updateCounter(){
+  document.getElementById("counter").innerHTML =
+    (index+1) + " / " + images.length;
+}
+
+// ATIVO
+function highlight(){
+  thumbs.forEach(t=>t.classList.remove("active"));
+  thumbs[index].classList.add("active");
+}
+
+// SETAS
+function next(){
+  index = (index+1)%images.length;
+  setImage(index);
+}
+function prev(){
+  index = (index-1+images.length)%images.length;
+  setImage(index);
+}
+
+// AUTOPLAY
+function startAutoplay(){
+  autoplay=setInterval(next,3500);
+}
+function stopAutoplay(){
+  clearInterval(autoplay);
+}
+
+// HOVER
+const viewer = document.getElementById("viewer");
+viewer.addEventListener("mouseenter", stopAutoplay);
+viewer.addEventListener("mouseleave", ()=> images.length>1 && startAutoplay());
+
+// SWIPE
+let startX=0;
+viewer.addEventListener("touchstart",e=>startX=e.touches[0].clientX);
+viewer.addEventListener("touchend",e=>{
+  let endX=e.changedTouches[0].clientX;
+  if(endX<startX-50) next();
+  if(endX>startX+50) prev();
+});
+
+// INIT
+setImage(0);
+
+// AUTOPLAY SE >1
+if(images.length>1) startAutoplay();
+
+// ESCONDE SETAS SE 1
+if(images.length<=1){
+  document.querySelectorAll(".arrow").forEach(b=>b.style.display="none");
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,242 @@
+<!--cars.html-->
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Carros{% endblock %}
+
+{% block content %}
+<style>
+  /* === GRID E LAYOUT === */
+  .car-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .car-card {
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .car-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+
+  .car-photo {
+    width: 100%;
+    height: 180px; 
+    cursor: pointer;
+}
+
+  .car-photo:hover {
+    filter: brightness(90%);
+    transition: 0.2s;
+}
+
+
+  .car-card h2 {
+    font-size: 1.3rem;
+    margin: 10px 0 5px;
+    color: #0d6efd;
+    font-weight: 600;
+  }
+
+  .car-card p {
+    font-size: 1rem;
+    margin-bottom: 10px;
+    color: #555;
+  }
+
+  .car-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .search-form {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .search-form input[type="text"] {
+    padding: 10px 15px;
+    font-size: 16px;
+    border: 2px solid #ced4da;
+    border-radius: 8px;
+    width: 250px;
+    transition: border-color 0.3s ease-in-out;
+  }
+
+  .search-form input[type="text"]:focus {
+    border-color: #0d6efd;
+    outline: none;
+  }
+
+  .search-form button {
+    background-color: #0d6efd;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .search-form button:hover {
+    background-color: #0b5ed7;
+  }
+
+  /* === ALERTA VERDE === */
+  .last-car {
+    background: linear-gradient(135deg, #d1f7d8, #b8f1c4);
+    border-left: 6px solid #198754;
+    border-radius: 12px;
+    padding: 18px 25px;
+    margin: 0 auto 20px auto;
+    max-width: 600px;
+    color: #0f5132;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.05rem;
+    animation: fadeSlide 0.8s ease forwards;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Ícone do carro animado */
+  .car-icon {
+    font-size: 1.6rem;
+    margin-right: 8px;
+    animation: moveCar 1.8s linear infinite;
+    display: inline-block;
+  }
+
+  /* Confetes */
+  .confetti {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: confettiFall 2.5s linear infinite;
+  }
+
+  .confetti:nth-child(1) { left: 10%; background: #0d6efd; animation-delay: 0s; }
+  .confetti:nth-child(2) { left: 40%; background: #ffc107; animation-delay: 0.3s; }
+  .confetti:nth-child(3) { left: 70%; background: #ff4081; animation-delay: 0.6s; }
+
+  @keyframes moveCar {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(6px); }
+  }
+
+  @keyframes confettiFall {
+    0% { top: -10px; opacity: 1; transform: rotate(0deg); }
+    100% { top: 100%; opacity: 0; transform: rotate(360deg); }
+  }
+
+  @keyframes fadeSlide {
+    0% { opacity: 0; transform: translateY(-10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === MODO FIXO === */
+  .last-car.fixed {
+    background: #e6f4ea;
+    border-left-color: #198754;
+    color: #0f5132;
+    animation: none;
+  }
+</style>
+
+<div class="container mt-4">
+  <div class="car-section">
+    <div class="header-bar">
+      <h2>Nossos Carros</h2>
+      <a href="{% url 'new_car' %}" class="btn btn-success">Adicionar Novo Carro</a>
+    </div>
+
+    <!-- Formulário de busca -->
+    <form method="GET" action="{% url 'cars' %}" class="search-form">
+      <input type="text" name="search" placeholder="Buscar carro..." value="{{ request.GET.search }}">
+      <button type="submit">Buscar</button>
+    </form>
+
+    <!-- Alerta logo abaixo do campo de busca -->
+{% if ultimo %}
+  {% if recem_adicionado %}
+    <!-- Mensagem animada (só aparece uma vez) -->
+    <div id="last-car" class="last-car">
+      <span class="car-icon">🚗💨</span>
+      <strong>{{ ultimo }}</strong> foi adicionado com sucesso! 🎉
+      <div class="confetti"></div>
+      <div class="confetti"></div>
+      <div class="confetti"></div>
+    </div>
+
+    <script>
+      // Após 6 segundos, vira modo fixo
+      setTimeout(() => {
+        const el = document.getElementById('last-car');
+        if (el) {
+          el.classList.add('fixed');
+          el.innerHTML = `🚘 <strong>Último carro adicionado:</strong> {{ ultimo }}`;
+        }
+      }, 6000);
+    </script>
+  {% else %}
+    <!-- Versão fixa (recarregar página mantém este) -->
+    <div class="last-car fixed">
+      🚘 <strong>Último carro adicionado:</strong> {{ ultimo }}
+    </div>
+  {% endif %}
+{% endif %}
+  </div>
+
+  <!-- Grid de carros -->
+<div class="car-grid">
+  {% if cars %}
+    {% for car in cars %}
+
+      <div class="car-card">
+
+        <!-- IMAGEM CLICÁVEL -->
+        <a href="{% url 'car_details' car.idCar %}">
+          <img src="{{ car.photo_url }}"
+               alt="{{ car.model }} - {{ car.brand }}"
+               class="car-photo">
+        </a>
+
+        <!-- TEXTO -->
+        <h2>{{ car.brand }} {{ car.model }}</h2>
+        <p>{{ car.factory_year }} - R$ {{ car.value|floatformat:2 }}</p>
+
+      </div>
+
+    {% endfor %}
+  {% else %}
+    <p class="text-center text-muted">Nenhum carro encontrado.</p>
+  {% endif %}
+</div>
+
+{% endblock %}
+

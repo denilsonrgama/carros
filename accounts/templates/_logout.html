@@ -1,0 +1,96 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Logout{% endblock %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout - Karaokedocowboy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Fade-in do container */
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Bounce do ícone */
+        .bounce-icon {
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Confetti básico */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #F87171; /* vermelho Tailwind */
+            top: 0;
+            left: 50%;
+            opacity: 0.7;
+            border-radius: 50%;
+            animation: fall 3s linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(600px) rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen relative overflow-hidden">
+
+    <!-- Confetti -->
+    <div id="confetti-container"></div>
+
+    <div class="bg-white p-10 rounded-3xl shadow-2xl max-w-md text-center fade-in z-10 relative">
+        <!-- Ícone animado -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-20 w-20 text-red-500 bounce-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1m0-10V5m0 4h4m-4 0H7" />
+        </svg>
+
+        <h1 class="text-3xl font-bold mt-5 text-gray-800">Logout realizado com sucesso!</h1>
+        <p class="mt-2 text-gray-500">Você será redirecionado para a página inicial em breve.</p>
+
+        <div class="mt-8 flex justify-center gap-4">
+            <a href="{% url 'login' %}" 
+               class="px-5 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition transform hover:-translate-y-1 hover:scale-105">
+               Fazer login
+            </a>
+            <a href="{% url 'home' %}" 
+               class="px-5 py-2 bg-gray-300 text-gray-800 rounded-lg shadow hover:bg-gray-400 transition transform hover:-translate-y-1 hover:scale-105">
+               Voltar para Home
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Redirecionamento automático em 5 segundos
+        setTimeout(() => {
+            window.location.href = "{% url 'home' %}";
+        }, 5000);
+
+        // Gerar confetti
+        const container = document.getElementById('confetti-container');
+        for (let i = 0; i < 50; i++) {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            confetti.style.left = Math.random() * window.innerWidth + 'px';
+            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+            confetti.style.animationDuration = 2 + Math.random() * 2 + 's';
+            confetti.style.width = confetti.style.height = 5 + Math.random() * 10 + 'px';
+            container.appendChild(confetti);
+        }
+    </script>
+
+</body>
+</html>

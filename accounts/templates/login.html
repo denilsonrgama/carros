@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="container" style="min-height: calc(100vh - 160px); display:flex; justify-content:center; align-items:center; padding:40px 0;">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="text-center text-primary mb-4">Entrar</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 mb-2">Entrar</button>
+                </form>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'password_reset' %}">Esqueci minha senha</a>
+                    <a href="{% url 'register' %}">Criar conta</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

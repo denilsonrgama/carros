@@ -1,0 +1,92 @@
+<!--audit.html-->
+{% extends "base.html" %}
+
+{% block title %}Auditoria de Carros{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">🧾 Auditoria de Carros</h2>
+
+<!-- Formulário de filtros -->
+<form method="get" class="row g-3 mb-3">
+  <div class="col-md-3">
+    <label class="form-label">Ação</label>
+    <select name="action" class="form-select">
+      <option value="">Todas</option>
+      {% for key, label in actions %}
+        <option value="{{ key }}" {% if request.GET.action == key %}selected{% endif %}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-3">
+    <label class="form-label">Usuário</label>
+    <select name="user" class="form-select">
+      <option value="">Todos</option>
+      {% for u in users %}
+        <option value="{{ u.id }}" {% if request.GET.user == u.id|stringformat:"s" %}selected{% endif %}>
+          {{ u.username }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-2">
+    <label class="form-label">De</label>
+    <input type="date" name="start" class="form-control" value="{{ request.GET.start }}">
+  </div>
+
+  <div class="col-md-2">
+    <label class="form-label">Até</label>
+    <input type="date" name="end" class="form-control" value="{{ request.GET.end }}">
+  </div>
+
+  <div class="col-md-2 d-flex align-items-end gap-2">
+    <button class="btn btn-primary w-50">Filtrar</button>
+    <a href="{% url 'car_audit_export' %}?action={{ request.GET.action }}&user={{ request.GET.user }}&start={{ request.GET.start }}&end={{ request.GET.end }}" class="btn btn-success w-50">
+      📥 Exportar Excel
+    </a>
+  </div>
+</form>
+
+<!-- Tabela de auditoria -->
+<table class="table table-striped table-bordered">
+  <thead class="table-dark">
+    <tr>
+      <th>Data</th>
+      <th>Carro</th>
+      <th>Ação</th>
+      <th>Usuário</th>
+      <th>Descrição</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for log in logs %}
+      <tr>
+        <td>{{ log.timestamp|date:"d/m/Y H:i" }}</td>
+        <td>{{ log.car_model_snapshot|default:log.car }}</td>
+        <td>
+          {% if log.action == "create" %}🟢 Criado
+          {% elif log.action == "update" %}🟡 Atualizado
+          {% elif log.action == "delete" %}🔴 Excluído
+          {% elif log.action == "restore" %}♻️ Restaurado
+          {% else %}{{ log.action }}{% endif %}
+        </td>
+        <td>
+          {% if log.user %}
+            {{ log.user.username }}
+          {% else %}
+            Sistema
+          {% endif %}
+        </td>
+        <td>{{ log.description }}</td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="5" class="text-center">Nenhum registro encontrado</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
